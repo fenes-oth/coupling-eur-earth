@@ -17,7 +17,11 @@ git clone git@github.com:fenes-oth/coupling-eur-earth.git
 
 First, change the directory to h2g-africa, then run `conda env create --file environment.yaml` to create the environment. Then, you need to activate it by using `conda activate coupling-eur-earth`.
 
-### STEP 3: Run the workflow
+### STEP3: Add input data manually
+
+Download the `input` data folder from Zenodo (https://doi.org/10.5281/zenodo.20728792), and unzip it. Then, move the `input` folder to the root of the project. Note, it should not be `input/input/` but only `input`.
+
+### STEP 4: Run the workflow
 
 To couple PyPSA-Earth and PyPSA-Eur, run
 ```
