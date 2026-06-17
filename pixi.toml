@@ -1,0 +1,55 @@
+[workspace]
+authors = ["energyls <leon1.schumm@oth-regensburg.de>"]
+channels = ["conda-forge", "bioconda", "gurobi"]
+name = "h2ga"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[dependencies]
+python = ">=3.11"
+
+# Core modelling stack
+pypsa = "*"
+linopy = "*"
+pyomo = "*"
+tsam = "*"
+
+# Numerical & data stack (pulled implicitly by PyPSA, but made explicit)
+numpy = "*"
+pandas = "*"
+scipy = "*"
+xarray = "*"
+netcdf4 = "*"
+h5py = "*"
+geopy = "*"
+
+# Plotting
+matplotlib = "*"
+seaborn = "*"
+plotly = "*"
+
+# IO / utilities
+pyyaml = "*"
+tqdm = "*"
+requests = "*"
+progressbar = "*"
+
+# Solving
+gurobi = ">=12.0.3"
+
+# ipynb
+ipykernel = ">=7.1.0"
+
+# Snakemake
+snakemake-executor-plugin-cluster-generic = ">=1.0.9"
+snakemake-executor-plugin-slurm = ">=1.9.2"
+snakemake-minimal = ">=9"
+snakemake-storage-plugin-http = ">=0.3"
+snakemake-storage-plugin-cached-http = ">=0.1.0"
+pycountry = ">=24.6.1"
+
+[pypi-dependencies]
+pypsatopo = "*"
+currency-converter = "*"
+currencyconverter = "*"
+ply = "*"

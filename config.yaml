@@ -1,0 +1,465 @@
+
+
+electricity:
+  base_voltage: 380.
+  voltages: [132., 220., 300., 380., 500., 750.]
+  co2limit: 7.75e+7 # European default, 0.05 * 3.1e9*0.5, needs to be adjusted for Africa
+  co2base: 1.487e+9 # European default, adjustment to Africa necessary
+  agg_p_nom_limits: data/agg_p_nom_minmax.csv
+  hvdc_as_lines: false # should HVDC lines be modeled as `Line` or as `Link` component?
+  automatic_emission: false
+  automatic_emission_base_year: 1990 # 1990 is taken as default. Any year from 1970 to 2018 can be selected.
+
+  operational_reserve: # like https://genxproject.github.io/GenX/dev/core/#Reserves
+    activate: false
+    epsilon_load: 0.02 # share of total load
+    epsilon_vres: 0.02 # share of total renewable supply
+    contingency: 0 # fixed capacity in MW
+
+  max_hours:
+    battery: 6
+    H2: 168
+
+  extendable_carriers:
+    Generator: [solar, onwind, offwind-ac, offwind-dc, OCGT]
+    StorageUnit: [] # battery, H2
+    Store: [battery, H2]
+    Link: [] # H2 pipeline
+
+  powerplants_filter: (DateOut >= 2022 or DateOut != DateOut)
+  custom_powerplants: false #  "false" use only powerplantmatching (ppm) data, "merge" combines ppm and custom powerplants, "replace" use only custom powerplants
+
+  conventional_carriers: [nuclear, oil, OCGT, CCGT, coal, lignite, geothermal, biomass]
+  renewable_carriers: [solar, onwind, offwind-ac, offwind-dc, hydro]
+
+  estimate_renewable_capacities:
+    stats: "irena" # False, = greenfield expansion, 'irena' uses IRENA stats to add expansion limits
+    year: 2023 # Reference year, available years for IRENA stats are 2000 to 2023
+    p_nom_min: 1 # any float, scales the minimum expansion acquired from stats, i.e. 110% of <years>'s capacities => p_nom_min: 1.1
+    p_nom_max: false # sets the expansion constraint, False to deactivate this option and use estimated renewable potentials determine by the workflow, float scales the p_nom_min factor accordingly
+    technology_mapping:
+      # Wind is the Fueltype in ppm.data.Capacity_stats, onwind, offwind-{ac,dc} the carrier in PyPSA-Earth
+      Offshore: [offwind-ac, offwind-dc]
+      Onshore: [onwind]
+      PV: [solar]
+
+lines:
+  ac_types:
+    132.: "243-AL1/39-ST1A 20.0"
+    220.: "Al/St 240/40 2-bundle 220.0"
+    300.: "Al/St 240/40 3-bundle 300.0"
+    380.: "Al/St 240/40 4-bundle 380.0"
+    500.: "Al/St 240/40 4-bundle 380.0"
+    750.: "Al/St 560/50 4-bundle 750.0"
+  dc_types:
+    500.: "HVDC XLPE 1000"
+  s_max_pu: 0.7
+  s_nom_max: .inf
+  length_factor: 1.25
+  under_construction: "zero" # 'zero': set capacity to zero, 'remove': remove, 'keep': with full capacity
+
+
+costs:
+  year: 2030
+  version: v0.12.0
+  discountrate: [0.071] #, 0.086, 0.111]
+  output_currency: "EUR"
+  default_USD_to_EUR: 0.7532 # previously USD2013_to_EUR2013; should be sufficient as current data from 'technology-data` are either in EUR or USD; [EUR/USD] ECB: https://www.ecb.europa.eu/stats/exchange/eurofxref/html/eurofxref-graph-usd.en.html
+  rooftop_share: 0.14 # based on the potentials, assuming  (0.1 kW/m2 and 10 m2/person)
+  fill_values:
+    FOM: 0
+    VOM: 0
+    efficiency: 1
+    fuel: 0
+    investment: 0
+    lifetime: 25
+    CO2 intensity: 0
+    discount rate: 0.07
+  marginal_cost: # EUR/MWh
+    solar: 0.01
+    onwind: 0.015
+    offwind: 0.015
+    hydro: 0.
+    H2: 0.
+    electrolysis: 0.
+    fuel cell: 0.
+    battery: 0.
+    battery inverter: 0.
+  emission_prices: # in currency per tonne emission, only used with the option Ep
+    co2: 0.
+
+solver:
+    name: gurobi
+    options: gurobi-default
+
+solver_options:
+    highs-default:
+      # refer to https://ergo-code.github.io/HiGHS/dev/options/definitions/
+      threads: 4
+      solver: "ipm"
+      run_crossover: "on"
+      small_matrix_value: 1e-6
+      large_matrix_value: 1e15
+      primal_feasibility_tolerance: 1e-6
+      dual_feasibility_tolerance: 1e-6
+      ipm_optimality_tolerance: 1e-6
+      parallel: "on"
+      random_seed: 123
+    gurobi-default:
+      threads: 4
+      method: 2 # barrier
+      crossover: 0
+      BarConvTol: 1.e-6 # 1.e-5?
+      Seed: 123
+      AggFill: 0
+      PreDual: 0
+      GURO_PAR_BARDENSETHRESH: 200
+
+
+fenes_colors:
+  Power sector / load: "#e02229"
+  Renewable energies (power): "#8cbf3e"
+  Solar: "#e4cb3a"
+  solar: "#e4cb3a"
+  solar rooftop: '#ffef60'
+  solar-hsat: "#e4932c"
+  Biomass (power): "#1d9838"
+  Wind (power): "#128fcf"
+  onshore wind: "#235ebc" #new
+  Onshore Wind: "#235ebc" #new
+  offshore wind (AC): "#6895dd" # new
+  Combined-Cycle Gas: '#e4932c' #new
+  Hydropower: "#1b5aa6"
+  run of river: "#1b5aa6"
+  Geothermal (power): "#b01920"
+  CSP: "#8f2f89"
+  Conventional (power): "#a5a5a5"
+  Lignite: "#b96428"
+  Gas (power): "#e4932c"
+  Hard coal: "#505050"
+  Oil (power): "#000000"
+  oil: "#000000"
+  naphtha for industry: '#000000' #new
+  Nuclear: "#b01920"
+  Heat sector: "#e4932c"
+  Renewable energies (heat): "#8cbf3e"
+  Solar thermal: "#e4cb3a"
+  Biomass (heat): "#1d9838"
+  Geothermal / deep geothermal: "#b01920"
+  Electricity (PtH): "#e02229"
+  Conventional (heat): "#a5a5a5"
+  Coal (heat): "#505050"
+  Gas (heat): "#e4932c"
+  Oil (heat): "#000000"
+  District / near heat: "#62358c"
+  Transport sector: "#1b5aa6"
+  land transport oil: '#8cbf3e' #new
+  land transport EV: "#1b5aa6" #new
+  Renewable energies (transport): "#8cbf3e"
+  Biofuels: "#e02229"
+  Electricity (renewable, transport): "#e02229"
+  Domestic electricity: "grey" # new
+  Electricity trade: '#800000' #new
+  services electricity: '#b01920' #new --> von atom
+  industry electricity: "#e4932c"
+  AC: "#e02229" #new
+  Wind/Solar/e-gas H2 (transport): "#128fcf"
+  offwind-ac: "c"
+  onwind: "dodgerblue"
+  offwind-dc: "#74c6f2"
+  Wind/Solar/e-gas CH4 (transport): "#e4932c"
+  offwind-float: "blue"
+  H2 electrolysis: '#128fcf' #new
+  H2 Electrolysis: '#128fcf' #new
+  Conventional (transport): "#a5a5a5"
+  Kerosene: "#828282"
+  kerosene for aviation: 'lightgray' #new
+  Diesel: "#505050"
+  Gasoline: "#696969"
+  Natural gas (transport): "#e4932c"
+  Combined-Cycle Gas: '#e4932c' #new
+  Chemical sector: "#1d9838"
+  Fossil (chemicals): "#505050"
+  Power-to-X (chemicals): "#128fcf"
+  NaWaRo (renewable raw materials): "#8cbf3e"
+  Capacitors: "#1b5aa6"
+  Coils (SMES): "#128fcf"
+  Batteries (PbS, redox-flow, NaS, Li-ion, etc.): "#8cbf3e"
+  Flywheel storage: "#dae23b"
+  Pumped hydro storage: "#e4cb3a"
+  Compressed air storage: "#e28e29"
+  Sensible/latent heat, district heating: "#e25b2b"
+  Cavern storage (methane, hydrogen): "#e02229"
+  Pore/aquifer storage (methane only): "#b01920"
+  urban central solid biomass CHP CC: '#654321' #new
+  electricity distribution grid: 'y' #new
+  DAC: 'deeppink' #new
+  residential oil: '#799999' #new
+  services biomass: 'green' #new
+  agriculture electricity: '#8f2f89' #new
+  residential biomass: '#b96428' #new
+  electricity distribution grid: 'y' #new
+
+tech_colors:
+  (CAPEX < 100.0 M€ thres.): "lightgray"
+  (OPEX < 100.0 M€ thres.): "gray"
+  (Dispatch < 1.0 TWh thres.): "gray"
+  H2 Electrolysis electricity: "lightgray"
+  Domestic electricity: "gray"
+  SMR CC: "darkblue"
+  gas for industry CC: "brown"
+  process emissions CC: "gray"
+  CO2 pipeline: "gray"
+  onwind: "dodgerblue"
+  onshore wind: "#235ebc"
+  wind: "#235ebc"
+  Onshore Wind (CAPEX): "#235ebc"
+  Onshore Wind: "#235ebc"
+  offwind: "#6895dd"
+  offshore wind: "#6895dd"
+  offwind-ac: "c"
+  offshore wind (AC): "#6895dd"
+  Offshore Wind (AC): "#6895dd"
+  offwind-dc: "#74c6f2"
+  offshore wind (DC): "#74c6f2"
+  Offshore Wind (DC): "#74c6f2"
+  wave: '#004444'
+  hydro: '#3B5323'
+  hydro reservoir:  '#298c81'
+  Reservoir & Dam:  '#298c81'
+  ror: '#78AB46'
+  run of river: '#78AB46'
+  Run of River: '#78AB46'
+  hydroelectricity: 'blue'
+  solar: "#f9d002"
+  solar PV: "#f9d002"
+  Solar (CAPEX): "#f9d002"
+  Solar: "#f9d002"
+  solar thermal: coral
+  solar rooftop: '#ffef60'
+  OCGT: wheat
+  OCGT marginal: sandybrown
+  OCGT-heat: '#ee8340'
+  Open-Cycle Gas (CAPEX): sandybrown
+  Open-Cycle Gas: sandybrown
+  gas boiler: '#ee8340'
+  gas boilers: '#ee8340'
+  gas boiler marginal: '#ee8340'
+  urban central gas CHP (CAPEX): '#ee8340'
+  urban central gas CHP: '#ee8340'
+  urban central gas CHP CC: '#ee8340'
+  residential urban decentral heat: '#ee8340'
+  services urban decentral heat: '#ee8340'
+  gas-to-power/heat: 'brown'
+  gas: brown
+  services gas: brown
+  residential gas: brown
+  gas (OPEX): brown
+  natural gas: brown
+  SMR: '#4F4F2F'
+  oil: '#B5A642'
+  oil boiler: '#B5A677'
+  Oil (OPEX): 'black'
+  Oil: 'black'
+  lines: k
+  transmission lines: k
+  H2: m
+  H2 liquefaction: m
+  hydrogen storage: m
+  H2 Store: '#bf13a0'
+  H2 storage: '#bf13a0'
+  H2 Storage (CAPEX): '#bf13a0'
+  land transport fuel cell: '#6b3161'
+  H2 pipeline: '#f081dc'
+  H2 pipeline retrofitted: '#ba99b5'
+  H2 Fuel Cell: '#c251ae'
+  H2 fuel cell: '#c251ae'
+  H2 turbine: '#991f83'
+  H2 Electrolysis: '#ff29d9'
+  H2 Electrolysis (CAPEX): '#ff29d9'
+  H2 electrolysis: '#ff29d9'
+  battery: slategray
+  battery storage: slategray
+  battery discharger: slategray
+  home battery: '#614700'
+  home battery storage: '#614700'
+  Nuclear: r
+  Nuclear marginal: r
+  nuclear: r
+  uranium: r
+  Coal: "#505050"
+  coal: "#505050"
+  Coal marginal: "#505050"
+  Coal (OPEX): "#505050"
+  Lignite: grey
+  lignite: grey
+  Lignite marginal: grey
+  CCGT: '#ee8340'
+  CCGT marginal: '#ee8340'
+  Combined-Cycle Gas (OPEX): '#ee8340'
+  Combined-Cycle Gas: '#ee8340'
+  heat pumps: '#76EE00'
+  heat pump: '#76EE00'
+  air heat pump: '#76EE00'
+  ground heat pump: '#40AA00'
+  power-to-heat: 'red'
+  resistive heater: pink
+  Sabatier: '#FF1493'
+  methanation: '#FF1493'
+  power-to-gas: 'purple'
+  power-to-liquid: 'darkgreen'
+  helmeth: '#7D0552'
+  DAC: 'deeppink'
+  DAC (CAPEX): 'deeppink'
+  co2 stored: '#123456'
+  co2 stored (CAPEX): '#123456'
+  CO2 sequestration: '#123456'
+  CC: k
+  co2: '#123456'
+  co2 vent: '#654321'
+  agriculture heat: '#D07A7A'
+  agriculture machinery oil: '#1e1e1e'
+  agriculture machinery oil emissions: '#111111'
+  agriculture electricity: '#222222'
+  agriculture oil: '#111111'
+  solid biomass for industry co2 from atmosphere: '#654321'
+  solid biomass for industry co2 to stored: '#654321'
+  solid biomass for industry CC: '#654321'
+  urban central solid biomass CHP: '#654321'
+  urban central solid biomass CHP CC: '#654321'
+  gas for industry co2 to atmosphere: '#654321'
+  gas for industry co2 to stored: '#654321'
+  Fischer-Tropsch: '#44DD33'
+  kerosene for aviation: '#44BB11'
+  naphtha for industry: '#44FF55'
+  land transport oil: '#44DD33'
+  water tanks: '#BBBBBB'
+  hot water storage: '#BBBBBB'
+  hot water charging: '#BBBBBB'
+  hot water discharging: '#999999'
+  # CO2 pipeline: '#999999'
+  CHP: r
+  CHP heat: r
+  CHP electric: r
+  PHS: g
+  Ambient: k
+  Electric load: b
+  Heat load: r
+  heat: darkred
+  rural heat: '#880000'
+  residential rural heat: '#880000'
+  services rural heat: '#880000'
+  central heat: '#b22222'
+  urban central heat: '#b22222'
+  decentral heat: '#800000'
+  low-temperature heat for industry: '#991111'
+  process heat: '#FF3333'
+  heat demand: darkred
+  electric demand: k
+  Li ion: grey
+  district heating: '#CC4E5C'
+  retrofitting: purple
+  building retrofitting: purple
+  BEV charger: grey
+  V2G: grey
+  land transport EV: grey
+  electricity: k
+  end-use electricity: k
+  gas for industry: '#333333'
+  solid biomass for industry: '#555555'
+  industry electricity: '#222222'
+  industry new electricity: '#222222'
+  process emissions to stored: '#444444'
+  process emissions to atmosphere: '#36454F'
+  process emissions: '#222222'
+  oil emissions: '#7393B3'
+  industry oil emissions: '#B2BEB5'
+  industry coal emissions: '#666666'
+  land transport oil emissions: '#899499'
+  #land transport fuel cell: '#AAAAAA'
+  residential oil: '#799999'
+  services oil: '#499999'
+  residential biomass: 'green'
+  services biomass: 'green'
+  biogas: '#800000'
+  solid biomass: '#DAA520'
+  solid biomass (OPEX): '#DAA520'
+  today: '#D2691E'
+  shipping: '#6495ED'
+  shipping oil: "#6495ED"
+  shipping oil emissions: "#6495ED"
+  electricity distribution grid: 'y'
+  solid biomass transport: green
+  H2 for industry: "#222222"
+  H2 for shipping: "#6495ED"
+  biomass EOP: "green"
+  biomass emissions: "green"
+  biomass: "green"
+  rail transport electricity: "black"
+  #  rail transport electricity: "black"
+  rail transport oil: "black"
+  electricity demand: "black"
+  Local electricity: "black"
+  Geothermal: "#ba91b1"
+  DC: grey
+  methanolisation: '#00FFBF'
+  solar-hsat: "#fdb915"
+  urban central CHP: '#6c5d28'
+  urban central resistive heater: '#8cdf85'
+  Electricity trade: '#800000'
+  Pumped Hydro Storage: '#298c81'
+  AC: black
+  services electricity: '#222222'
+  
+
+me_colors:
+  efuel: black
+  wind : "#3B6182"
+  solar: "#FFFF00"
+  battery: "#999999"
+  battery_charge: "#999999"
+  battery_discharge: "#999999"
+  battery discharger: "#999999"
+  battery_power: "#999999"
+  battery inverter: "#999999"
+  battery_energy: "#666666"
+  battery storage: "#666666"
+  hydrogen_turbine: red
+  hydrogen turbine: red
+  hydrogen_electrolyser: cyan
+  hydrogen electrolyser: cyan
+  hydrogen_energy: magenta
+  hydrogen storage: magenta
+  hydrogen storing compressor: "#ff66ff"
+  hydrogen storing decompressor: "#660066"
+  hydrogen liquefaction: "#cc3300"
+  lh2 shipping: green
+  dispatchable1: orange
+  dispatchable2: lime
+  hydrogen_submarine_pipeline: green
+  hydrogen submarine pipeline: green
+  load: black
+  efuels_load: purple
+  hydrogen_load: purple
+  methanol shipping: green
+  methanol synthesis: "#F08080"
+  methanol storage: black
+  methane shipping: green
+  methanation: "#F08080"
+  methane liquefaction: "#cc3300"
+  methane storage: black
+  ft synthesis: "#F08080"
+  ft storage: black
+  ft shipping: green
+  co2: "#999966"
+  dac: "#999966"
+  co2 storage: "#666633"
+  heat pump: red
+  hvdc: green
+  ammonia storage: orange
+  Haber-Bosch synthesis: brown
+  air separation unit: red
+  ammonia shipping: green
+  seawater desalination: "#000099"
+  
+  

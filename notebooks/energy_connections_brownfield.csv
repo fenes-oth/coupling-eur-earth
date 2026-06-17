@@ -1,0 +1,22 @@
+Name,Type,Status,Carrier,Capacity,Year,Start_Country,Start_Lat,Start_Lon,End_Country,End_Lat,End_Lon
+Medgaz (Almería),Pipeline,Operational,CH4,10.3 bcm,2011,Algeria,32.94,3.65,Spain,36.83,-2.47
+Trans-Mediterranean,Pipeline,Operational,CH4,33.5 bcm,1983,Algeria,32.94,3.65,Italy,38.2577,15.7524
+GALSI,Pipeline,Shelved,CH4,10 bcm,,Algeria,36.8351,7.9181,Italy,42.9567,10.6024
+Green Stream,Pipeline,Operational,CH4/H2,11 bcm,2006,Libya,32.9144,12.1151,Italy,37.0518,14.2685
+Nigeria–Marokko Gas Pipeline (NMGP),Pipeline,Feasibility,CH4,30 bcm,2046,Nigeria,6.7173,3.2813,Morocco,34.0,-6.8
+South H2 Corridor,Pipeline,Feasibility,H2,448 GWh/d,2035,Algeria,36.8,3.0,Italy,37.5,15.0
+SunsHyne,Pipeline,Feasibility,H2,106 TWh (2030),2030,Algeria,36.8,3.0,Italy,37.5,15.0
+H2Med/BarMar,Pipeline,Feasibility,H2,,2030,Morocco,34.0,-6.8,Spain,36.0,-5.5
+HY-FEN,Pipeline,Prestudy,H2,,2030,Morocco,34.0,-6.8,France,43.0,-5.0
+Medlink,Powerline,Operational,Electricity,2x 700 MW 400kV,,Morocco,35.0,-5.0,Spain,36.0,-1.0
+Medlink II,Powerline,Consideration,Electricity,700 MW 400kV,2026,Morocco,35.0,-5.0,Spain,36.0,-1.0
+DZA-ESP,Powerline,Feasibility,Electricity,1000 MW,,Algeria,35.7,-0.6,Spain,36.8,-2.5
+MAR-PRT,Powerline,MoU,Electricity,2x 500 MW,,Morocco,35.5,-6.0,Portugal,37.1,-8.0
+TuNur Italy,Powerline,Construction,Electricity,2000 MW 12 TWh,2029,Tunisia,33.9,9.8,Italy,42.0,11.8
+TuNur Malta,Powerline,Consideration,Electricity,500 MW 3.5 TWh,2032,Tunisia,33.9,9.8,Malta,35.9,14.5
+ELMED,Powerline,Operational,Electricity,600 MW 500kV,2028,Tunisia,37.0773,11.0423,Italy,37.7257,12.8803
+GREGY,Powerline,Construction,Electricity,3000 MW,2028,Egypt,30.6,30.9,Greece,38.0,23.7
+EuroAfrica Interconnector,Powerline,Construction,Electricity,2000 MW 17.5 TWh,2023,Egypt,31.5338,30.8082,Greece,35.3544,24.9240
+
+
+
